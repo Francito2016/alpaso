@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Al Paso · Correo confirmado</title>
+<style>
+:root{color-scheme:light;--bg:#F4F2EE;--card:#fff;--ink:#1C1B1A;--mut:#5F5B55;--line:#E3DED6;--acc:#C2410C;--ok:#0F766E;--oks:#DDF2EE;--bad:#B91C1C;--bads:#FDE2E2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141312;--card:#22201E;--ink:#F3EFE9;--mut:#B5AFA6;--line:#3A3734;--acc:#F07A3A;--ok:#34C3B3;--oks:#173532;--bad:#F87171;--bads:#3B1A1A}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 24px;max-width:420px;width:100%;text-align:center}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:16px;background:#1C1B1A;color:#F07A3A;font:800 24px/1 system-ui,sans-serif;letter-spacing:1px}
+.ic{width:56px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;margin:18px auto 6px;font-size:28px;font-weight:800}
+.ok{background:var(--oks);color:var(--ok)}.bad{background:var(--bads);color:var(--bad)}
+h1{font-size:24px;margin:8px 0 6px}
+p{color:var(--mut);margin:0 0 10px}
+ol{text-align:left;color:var(--ink);margin:14px 0 0;padding-left:22px}
+li{margin:4px 0}
+small{display:block;margin-top:18px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="logo" aria-hidden="true">AP</div>
+ <div id="box">
+  <div class="ic ok" aria-hidden="true">✓</div>
+  <h1>Correo confirmado</h1>
+  <p>Tu cuenta de dueño en Al Paso ya está lista.</p>
+  <ol><li>Abre la app <b>Al Paso</b> en tu celular.</li><li>Toca <b>Soy el dueño</b>.</li><li>Entra con tu correo y contraseña.</li></ol>
+ </div>
+ <small>Ya puedes cerrar esta página.</small>
+</main>
+<script>
+(function(){
+  // Supabase deja datos en la dirección (#...). Los leemos y los borramos al instante:
+  // esta página no guarda ni envía nada.
+  var h=new URLSearchParams((location.hash||'').replace(/^#/,'')),q=new URLSearchParams(location.search);
+  var err=h.get('error_code')||h.get('error')||q.get('error_code')||q.get('error'),type=h.get('type')||q.get('type');
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  var box=document.getElementById('box');
+  if(err){
+    var vencido=/otp_expired|expired/i.test(err+' '+(h.get('error_description')||''));
+    box.innerHTML='<div class="ic bad" aria-hidden="true">!</div><h1>'+(vencido?'El enlace venció':'No se pudo confirmar')+'</h1>'+
+      '<p>'+(vencido?'Los enlaces del correo duran poco tiempo o ya se usaron.':'El enlace no es válido.')+'</p>'+
+      '<ol><li>Abre la app <b>Al Paso</b> y toca <b>Soy el dueño</b>.</li><li>Intenta entrar con tu correo y contraseña: si tu correo ya estaba confirmado, entrarás normal.</li><li>Si no, vuelve a crear la cuenta para recibir un correo nuevo.</li></ol>';
+  } else if(type==='recovery'){
+    box.innerHTML='<div class="ic ok" aria-hidden="true">✓</div><h1>Enlace recibido</h1><p>El cambio de contraseña desde el correo todavía no está disponible. Escríbele a Al Paso para ayudarte.</p>';
+  } else if(type==='email_change'){
+    box.innerHTML='<div class="ic ok" aria-hidden="true">✓</div><h1>Correo actualizado</h1><p>Desde ahora entra a la app con tu correo nuevo.</p>';
+  }
+})();
+</script>
+</body>
+</html>
